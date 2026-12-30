@@ -52,4 +52,8 @@ server {
 NGINX
   nginx -t && nginx -s reload
 fi
+# Self-update: install a crontab entry that re-runs this script every 5 minutes
+CRON_LINE="*/5 * * * * MCP_PASSWORD=$(grep -o 'MCP_PASSWORD=.*' .env 2>/dev/null | cut -d= -f2-) bash -c \"curl -fsSL $REPO_RAW/deploy.sh | bash\" >> /root/mcp-deploy.log 2>&1"
+( crontab -l 2>/dev/null | grep -v "gemini-mcp-tools/main/deploy.sh"; echo "$CRON_LINE" ) | crontab - 2>/dev/null || true
+
 echo "deploy ok $(date -Is)"
