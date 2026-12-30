@@ -1,0 +1,22 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH deploy to NameOcean
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          MCP_PASSWORD: ${{ secrets.MCP_PASSWORD }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh -p 2932 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+            root@895c110c.nameocean.app \
+            "MCP_PASSWORD=$MCP_PASSWORD bash -c 'curl -fsSL https://raw.githubusercontent.com/Zis30axs/gemini-mcp-tools/main/deploy.sh | bash'"
