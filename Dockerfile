@@ -8,7 +8,7 @@ COPY server.py /app/server.py
 
 ENV PORT=8000 \
     WORKSPACE=/workspace \
-    BASE_URL=https://su30mk2.anthr0p1c.xyz
+    BASE_URL=https://www.su30mk2.anthr0p1c.xyz
 
 WORKDIR /workspace
 EXPOSE 8000

@@ -7,7 +7,7 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       MCP_PASSWORD: "${MCP_PASSWORD}"
-      BASE_URL: "https://su30mk2.anthr0p1c.xyz"
+      BASE_URL: "https://www.su30mk2.anthr0p1c.xyz"
       PORT: "8000"
       WORKSPACE: "/workspace"
     volumes:
