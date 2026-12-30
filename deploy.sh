@@ -31,10 +31,14 @@ else
 fi
 
 # Point nginx (port 80, behind NameOcean LB) at the container
+echo "nginx diag: conf dir:"; ls -la /root/conf 2>&1 | head -20
+echo "nginx diag: master conf:"; nginx -T 2>&1 | head -60
 CONF=/root/conf/nginx.conf
-if [ -d /root/conf ] && ! grep -q "127.0.0.1:8000" "$CONF" 2>/dev/null; then
+if [ -d /root/conf ] && ! grep -q "gemini-mcp-proxy" "$CONF" 2>/dev/null; then
+  echo "writing nginx proxy conf to $CONF"
   [ -f "$CONF" ] && cp "$CONF" "$CONF.pre-mcp.bak"
   cat > "$CONF" <<'NGINX'
+# gemini-mcp-proxy
 server {
     listen 80 default_server;
     server_name _;
@@ -50,8 +54,12 @@ server {
     }
 }
 NGINX
-  nginx -t && nginx -s reload
+  nginx -t && nginx -s reload && echo "nginx reloaded"
+else
+  echo "nginx conf already ours or /root/conf missing"
 fi
+curl -s -o /dev/null -w "local container check: %{http_code}\n" --max-time 10 http://127.0.0.1:8000/.well-known/oauth-authorization-server || true
+curl -s -o /dev/null -w "local nginx check: %{http_code}\n" --max-time 10 -H "Host: su30mk2.anthr0p1c.xyz" http://127.0.0.1/.well-known/oauth-authorization-server || true
 # Self-update: install a crontab entry that re-runs this script every 5 minutes
 CRON_LINE="*/5 * * * * MCP_PASSWORD=$(grep -o 'MCP_PASSWORD=.*' .env 2>/dev/null | cut -d= -f2-) bash -c \"curl -fsSL $REPO_RAW/deploy.sh | bash\" >> /root/mcp-deploy.log 2>&1"
 ( crontab -l 2>/dev/null | grep -v "gemini-mcp-tools/main/deploy.sh"; echo "$CRON_LINE" ) | crontab - 2>/dev/null || true
